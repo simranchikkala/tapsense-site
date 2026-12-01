@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TapSense: Email confirmed</title>
+<style>
+  :root { --bg:#1C1C1E; --card:#26262A; --text:#F0F0C8; --muted:#B3BCB8; --accent:#2E668C; --err:#E05555; }
+  @media (prefers-color-scheme: light) { :root { --bg:#F0F0C8; --card:#FFFFFF; --text:#1C1C1E; --muted:#4A4F4D; } }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+         background:var(--bg); color:var(--text);
+         font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .card { background:var(--card); border-radius:20px; padding:36px 28px; max-width:420px;
+          margin:16px; text-align:center; }
+  .icon { width:72px; height:72px; border-radius:50%; margin:0 auto 16px; display:flex;
+          align-items:center; justify-content:center; background:var(--accent); color:#fff; font-size:38px; }
+  .icon.err { background:var(--err); }
+  h1 { font-size:1.5rem; margin:0 0 8px; }
+  p { color:var(--muted); margin:8px 0; }
+  ol { text-align:left; color:var(--muted); padding-left:22px; }
+  small { display:block; margin-top:20px; color:var(--muted); }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<main class="card" id="ok">
+  <div class="icon">✓</div>
+  <h1>Email confirmed</h1>
+  <p>Your TapSense account is ready.</p>
+  <ol>
+    <li>Go back to the <strong>TapSense</strong> app.</li>
+    <li>Log in with your email and password.</li>
+  </ol>
+  <small>You can close this page.</small>
+</main>
+<main class="card" id="fail" hidden>
+  <div class="icon err">!</div>
+  <h1>Link expired</h1>
+  <p id="why">This confirmation link has expired or was already used.</p>
+  <ol>
+    <li>Open the <strong>TapSense</strong> app and try logging in. If it works, you're already confirmed.</li>
+    <li>If not, sign up again to get a new link.</li>
+  </ol>
+  <small><a href="privacy.html">Privacy policy</a></small>
+</main>
+<script>
+  // Supabase puts errors in the URL, e.g. #error=access_denied&error_code=otp_expired
+  try {
+    const params = new URLSearchParams(location.hash.slice(1) + '&' + location.search.slice(1));
+    if (params.get('error') || params.get('error_code')) {
+      document.getElementById('ok').hidden = true;
+      document.getElementById('fail').hidden = false;
+      const d = params.get('error_description');
+      if (d) document.getElementById('why').textContent = d.replace(/\+/g, ' ') + '.';
+    }
+    // Remove tokens from the address bar.
+    if (location.hash) history.replaceState(null, '', location.pathname);
+  } catch (e) {}
+</script>
+</body>
+</html>
